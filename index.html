@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNDERCOVER Invitation Generator</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #080808;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+
+    .form-box {
+      background: #111;
+      border: 1px solid #444;
+      padding: 15px;
+      max-width: 500px;
+      margin: 0 auto 20px;
+      border-radius: 10px;
+    }
+
+    input {
+      width: 90%;
+      padding: 12px;
+      font-size: 18px;
+      text-align: center;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 5px;
+      background: #d9d9d9;
+      color: #111;
+    }
+
+    button:hover {
+      background: #ffffff;
+    }
+
+    #previewArea {
+      display: none;
+      margin-top: 20px;
+    }
+
+    canvas {
+      max-width: 100%;
+      border: 1px solid #333;
+      box-shadow: 0 0 20px rgba(255,255,255,0.15);
+    }
+
+    .error {
+      color: #ff5c5c;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .preview-buttons {
+  margin-bottom: 15px;
+}
+  </style>
+</head>
+
+<body>
+
+  <h1>UNDERCOVER INVITATION</h1>
+
+  <div class="form-box" id="formBox">
+    <p>Masukkan Nama Tamu Undangan</p>
+
+    <input 
+      type="text" 
+      id="guestName" 
+      placeholder="Contoh: CLAN DARKNESS"
+    />
+
+    <br />
+
+    <button onclick="previewPoster()">Preview</button>
+
+    <p class="error" id="errorText"></p>
+  </div>
+
+  <div id="previewArea">
+  <div class="preview-buttons">
+    <button onclick="downloadPoster()">Download</button>
+    <button onclick="editAgain()">Edit</button>
+  </div>
+
+  <canvas id="posterCanvas"></canvas>
+</div>
+
+  <script>
+    const canvas = document.getElementById("posterCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const poster = new Image();
+    poster.src = "poster-invitation.png";
+
+    let posterReady = false;
+
+    poster.onload = function () {
+      posterReady = true;
+      canvas.width = poster.width;
+      canvas.height = poster.height;
+    };
+
+    poster.onerror = function () {
+      document.getElementById("errorText").innerText =
+        "Gambar poster-invitation.png tidak ditemukan. Pastikan file gambar satu folder dengan index.html.";
+    };
+
+    function previewPoster() {
+      if (!posterReady) {
+        document.getElementById("errorText").innerText =
+          "Poster belum siap atau file gambar tidak ditemukan.";
+        return;
+      }
+
+      drawPoster();
+
+      document.getElementById("formBox").style.display = "none";
+      document.getElementById("previewArea").style.display = "block";
+    }
+
+    function drawPoster() {
+      const name = document.getElementById("guestName").value.trim();
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(poster, 0, 0, canvas.width, canvas.height);
+
+      if (name !== "") {
+        const x = canvas.width / 2;
+
+        // Ubah angka ini kalau posisi nama belum pas
+        const y = canvas.height * 0.82;
+
+        ctx.save();
+
+        // Ukuran font otomatis menyesuaikan panjang nama
+        let fontSize = 48;
+
+        if (name.length > 18) {
+          fontSize = 40;
+        }
+
+        if (name.length > 25) {
+          fontSize = 32;
+        }
+
+        ctx.font = "bold " + fontSize + "px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.shadowColor = "rgba(255,255,255,0.8)";
+        ctx.shadowBlur = 10;
+
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "black";
+        ctx.strokeText(name.toUpperCase(), x, y);
+
+        ctx.fillStyle = "#f2f2f2";
+        ctx.fillText(name.toUpperCase(), x, y);
+
+        ctx.restore();
+      }
+    }
+
+    function downloadPoster() {
+      if (!posterReady) {
+        alert("Poster belum siap.");
+        return;
+      }
+
+      drawPoster();
+
+      canvas.toBlob(function(blob) {
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+
+        link.href = url;
+        link.download = "undercover-invitation.png";
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        URL.revokeObjectURL(url);
+      }, "image/png");
+    }
+
+    function editAgain() {
+      document.getElementById("previewArea").style.display = "none";
+      document.getElementById("formBox").style.display = "block";
+    }
+  </script>
+
+</body>
+</html>
